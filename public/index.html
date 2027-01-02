@@ -565,9 +565,9 @@ function initMap(D,stTot,D2){
     $('time').style.display=mode=='dc'?'':'none';
     const sx=GW/(BX1-BX0),sy=GH/(BY1-BY0),sig=(M.sig||.4)*sx,R=Math.ceil(sig*3);
     if(M.field){const F=M.field,lo0=Math.min(...F.map(q=>q[2])),hi=Math.max(...F.map(q=>q[2]));
-      for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const lon=LON0+(BX0+x/sx)/cosL,lat=LAT0+BY1-y/sy;let ws=0,vs=0;
-        for(const q of F){const d2=(q[0]-lon)**2+(q[1]-lat)**2;if(d2>1.2)continue;const w=1/(d2+.02)**2;ws+=w;vs+=w*q[2]}
-        grid[y*GW+x]=ws?.05+(vs/ws-lo0)/(hi-lo0):0}}
+      const wsGrid=new Float64Array(GW*GH),vsGrid=new Float64Array(GW*GH),radius=Math.sqrt(1.2);
+      for(const q of F){const x0=Math.max(0,Math.floor(((q[0]-radius-LON0)*cosL-BX0)*sx)-1),x1=Math.min(GW-1,Math.ceil(((q[0]+radius-LON0)*cosL-BX0)*sx)+1),y0=Math.max(0,Math.floor((LAT0+BY1-q[1]-radius)*sy)-1),y1=Math.min(GH-1,Math.ceil((LAT0+BY1-q[1]+radius)*sy)+1);for(let y=y0;y<=y1;y++){const lat=LAT0+BY1-y/sy,dy2=(q[1]-lat)**2;if(dy2>1.2)continue;for(let x=x0;x<=x1;x++){const lon=LON0+(BX0+x/sx)/cosL,d2=(q[0]-lon)**2+dy2;if(d2>1.2)continue;const w=1/(d2+.02)**2,i=y*GW+x;wsGrid[i]+=w;vsGrid[i]+=w*q[2]}}}
+      for(let i=0;i<grid.length;i++){const ws=wsGrid[i];grid[i]=ws?.05+(vsGrid[i]/ws-lo0)/(hi-lo0):0}}
     else for(const[lo,la,w]of M.pts){const cx=(px(lo)-BX0)*sx,cy=(BY1-(la-LAT0))*sy;
       for(let y=Math.max(0,Math.floor(cy-R));y<Math.min(GH,cy+R);y++)for(let x=Math.max(0,Math.floor(cx-R));x<Math.min(GW,cx+R);x++){
         const d2=(x-cx)**2+(y-cy)**2;grid[y*GW+x]+=w*Math.exp(-d2/(2*sig*sig))}}
