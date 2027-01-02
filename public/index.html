@@ -498,7 +498,7 @@ function initMap(D,stTot,D2){
   if(!window.THREE){$('hint').textContent='3D 地图加载失败';return}
   const wrap=$('mapwrap'),cv=$('map'),tip=$('tip');let need=1;
   const tv=(n,d)=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||d;
-  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});renderer.debug.checkShaderErrors=false;
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);
   const scene=new THREE.Scene();
   const cam=new THREE.PerspectiveCamera(38,1,.1,500);
